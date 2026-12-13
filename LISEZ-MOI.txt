@@ -1,0 +1,80 @@
+ADIA — Paquet PWA pour PWABuilder (création de l'APK)
+=====================================================
+
+CONTENU
+  index.html              l'application (sans aucune donnée d'entreprise)
+  manifest.webmanifest    nom, couleurs, icônes, plein écran
+  sw.js                   fonctionnement hors connexion
+  (fichiers adia-*.png à la racine)                   icônes ADIA (192, 512, maskable, iPhone, favicon)
+  _headers, .nojekyll     réglages d'hébergement (Netlify / Cloudflare / GitHub Pages)
+  .well-known/            à remplacer par le assetlinks.json fourni par PWABuilder
+
+CONNEXION SUPABASE
+  L'application se connecte à votre projet Supabase : connexion par matricule + mot de passe
+  Supabase, droits par onglet appliqués par la base, projets et devis partagés entre appareils.
+  TOUS les onglets sont synchronisés (projets, budgets, dépenses, stock, paie, caisse, personnel,
+  rapports, devis, messagerie, photos). Les photos sont stockées dans un espace privé Supabase.
+  Internet est nécessaire pour se connecter ; ensuite l'application garde une copie locale.
+  Les comptes se créent dans Supabase (Authentication > Users : 0002a@app.local) puis s'activent
+  et reçoivent leurs onglets/tâches dans la table profiles.
+
+IMPORTANT — SÉCURITÉ DES DONNÉES
+  PWABuilder a besoin d'une adresse Internet (https://...). Ce qui est publié est
+  donc visible par quiconque connaît l'adresse. C'est pourquoi index.html ne contient
+  AUCUN compte, bulletin de paie, projet ou mot de passe : l'application démarre vide.
+  Ne remplacez jamais ce index.html par votre ancien fichier contenant vos données.
+
+ÉTAPE 1 — Publier le dossier (gratuit, 5 minutes)
+  Option A : https://app.netlify.com/drop  -> glissez le dossier décompressé
+  Option B : Cloudflare Pages (Upload assets) -> glissez le dossier
+  Option C : GitHub Pages (déposez les fichiers dans un dépôt, Settings > Pages)
+  Vous obtenez une adresse du type https://adia-chantiers.netlify.app
+
+ÉTAPE 2 — Générer l'APK
+  1. Ouvrez https://www.pwabuilder.com et collez votre adresse, puis "Start".
+  2. Vérifiez que Manifest et Service Worker sont validés (coches vertes).
+  3. "Package for stores" > Android > "Generate Package".
+  4. Réglages conseillés :
+       Package ID      : ci.adia.chantiers   (à ne jamais changer ensuite)
+       App name        : ADIA
+       Display mode    : Fullscreen (plein écran)  — ou Standalone pour garder la barre d'état
+       Signing key     : "New" (PWABuilder en crée une)
+  5. Téléchargez le zip : il contient l'APK (signé), le fichier .aab pour le Play Store,
+     la clé de signature (signing.keystore + mot de passe) et assetlinks.json.
+  6. CONSERVEZ la clé et son mot de passe : sans elle, impossible de mettre l'app à jour.
+
+ÉTAPE 3 — Masquer la barre d'adresse (Trusted Web Activity)
+  Remplacez .well-known/assetlinks.json de ce dossier par celui fourni par PWABuilder,
+  puis republiez le dossier. Sans cela, l'APK fonctionne mais affiche une barre
+  d'adresse en haut.
+
+ÉTAPE 4 — Installer
+  Copiez l'APK sur le téléphone, autorisez "sources inconnues", installez.
+
+À SAVOIR
+  - Les données sont enregistrées dans le téléphone (stockage de l'application) ;
+    chaque appareil a donc ses propres données. Effacer les données de l'app les supprime.
+  - Pour mettre à jour l'application : republiez index.html (même adresse), l'APK se met
+    à jour tout seul à la prochaine ouverture avec Internet.
+  - Pour partager les mêmes données entre appareils, il faudra la base Supabase.
+
+
+SI PWABUILDER N'ARRIVE PAS À GÉNÉRER L'APK
+  1. Ouvrez dans le navigateur, depuis l'adresse publiée, ces deux liens :
+       https://VOTRE-ADRESSE/manifest.webmanifest   (doit afficher du texte, pas une erreur 404)
+       https://VOTRE-ADRESSE/(fichiers adia-*.png à la racine) icon-512.png      (doit afficher le logo)
+     Si l'un des deux ne s'ouvre pas, le dossier n'a pas été publié en entier : republiez
+     TOUT le contenu du dossier (y compris le sous-dossier icons).
+  2. Utilisez l'adresse de la racine du site (https://xxx.netlify.app), sans /index.html.
+  3. Sur pwabuilder.com : "Start", attendez le rapport, puis "Package for stores" > Android.
+     Dans les options : Package ID = ci.adia.chantiers, Display mode = Fullscreen,
+     Icône = laisser l'adresse proposée ((fichiers adia-*.png à la racine) icon-512.png), Maskable = (fichiers adia-*.png à la racine) icon-maskable-512.png,
+     Monochrome = (fichiers adia-*.png à la racine) icon-monochrome-512.png.
+  4. Si une erreur s'affiche, notez son texte exact : il indique le champ en cause.
+
+INSTALLATION (téléphone et ordinateur)
+  Publiez le contenu du zip à la RACINE d'un site en https (Netlify), puis ouvrez l'adresse :
+  - Android (Chrome) : bouton orange « Installer l'application », ou menu ⋮ > Installer l'application.
+  - iPhone / iPad : uniquement depuis Safari : Partager > Sur l'écran d'accueil.
+  - Ordinateur (Chrome / Edge) : bouton orange « Installer l'application », ou icône d'installation dans la barre d'adresse.
+  - Mac (Safari) : Fichier > Ajouter au Dock.
